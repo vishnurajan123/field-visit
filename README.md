@@ -68,7 +68,7 @@ The "server" is a stub inside the app (`src/core/api/fakeApi.ts`), as the brief 
 App.tsx                       fonts, start services, navigation
 src/
   theme/                      colours, spacing, type scale
-  components/                 shared UI: Screen, BottomBar, PrimaryButton, TextField, FieldLabel, FieldError
+  components/                 shared UI: Screen, ScreenHeader, BottomBar, PrimaryButton, TextField, FieldLabel, FieldError
   core/                       no React here
     db/                       VisitStore interface, SQLite version, in-memory version (tests)
     api/fakeApi.ts            stub server

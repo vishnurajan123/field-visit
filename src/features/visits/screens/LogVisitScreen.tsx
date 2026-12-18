@@ -1,14 +1,14 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { BottomBar } from '../../../components/BottomBar';
 import { FieldError } from '../../../components/FieldError';
 import { PrimaryButton } from '../../../components/PrimaryButton';
 import { Screen } from '../../../components/Screen';
+import { ScreenHeader } from '../../../components/ScreenHeader';
 import { TextField } from '../../../components/TextField';
-import { colors, space, TAP, type } from '../../../theme';
+import { space } from '../../../theme';
 import { OutcomePicker } from '../components/OutcomePicker';
 import { PhotoPicker } from '../components/PhotoPicker';
 import { useSaveVisit, validateDraft, type DraftErrors, type VisitDraft } from '../hooks/useSaveVisit';
@@ -39,25 +39,16 @@ export function LogVisitScreen() {
   }
 
   return (
-    <Screen>
-      <StatusBar style="dark" />
+    <Screen padTop={false}>
+      <StatusBar style="light" />
+      <ScreenHeader
+        title="New visit"
+        subtitle="Saves on this phone straight away, signal or not."
+        onBack={() => navigation.goBack()}
+        backLabel="Go back without saving"
+      />
       {/* Android draws edge-to-edge, so the window no longer shrinks for the keyboard: pad on both platforms. */}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
-        <View style={styles.header}>
-          <Text style={type.title} accessibilityRole="header">
-            New visit
-          </Text>
-          <Pressable
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="Close without saving"
-            style={({ pressed }) => [styles.close, pressed && { backgroundColor: colors.brandWash }]}
-          >
-            <Ionicons name="close" size={22} color={colors.text} />
-          </Pressable>
-        </View>
-        <Text style={styles.subtitle}>Saves on this phone straight away, signal or not.</Text>
-
         <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
           <TextField
             label="Shop name"
@@ -92,25 +83,5 @@ export function LogVisitScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: space.xl,
-    paddingRight: space.lg,
-    paddingTop: space.xl,
-    paddingBottom: space.sm,
-  },
-  close: {
-    width: TAP,
-    height: TAP,
-    borderRadius: TAP / 2,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  subtitle: { ...type.caption, marginHorizontal: space.xl, marginBottom: space.xl },
-  form: { paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.xxl },
+  form: { paddingHorizontal: space.lg, paddingTop: space.xxl, paddingBottom: space.xxxl, gap: space.xxl },
 });
