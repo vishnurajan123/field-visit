@@ -1,14 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
 import { BottomBar } from '../../../components/BottomBar';
 import { FieldError } from '../../../components/FieldError';
 import { PrimaryButton } from '../../../components/PrimaryButton';
 import { Screen } from '../../../components/Screen';
 import { ScreenHeader } from '../../../components/ScreenHeader';
 import { TextField } from '../../../components/TextField';
-import { space } from '../../../theme';
+import { space, type } from '../../../theme';
 import { OutcomePicker } from '../components/OutcomePicker';
 import { PhotoPicker } from '../components/PhotoPicker';
 import { useSaveVisit, validateDraft, type DraftErrors, type VisitDraft } from '../hooks/useSaveVisit';
@@ -43,13 +43,13 @@ export function LogVisitScreen() {
       <StatusBar style="light" />
       <ScreenHeader
         title="New visit"
-        subtitle="Saves on this phone straight away, signal or not."
         onBack={() => navigation.goBack()}
         backLabel="Go back without saving"
       />
       {/* Android draws edge-to-edge, so the window no longer shrinks for the keyboard: pad on both platforms. */}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+          <Text style={type.caption}>Saves on this phone straight away, signal or not.</Text>
           <TextField
             label="Shop name"
             value={draft.shopName}
@@ -83,5 +83,5 @@ export function LogVisitScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  form: { paddingHorizontal: space.lg, paddingTop: space.xxl, paddingBottom: space.xxxl, gap: space.xxl },
+  form: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxxl, gap: space.xxl },
 });
