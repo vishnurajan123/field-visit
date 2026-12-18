@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BottomBar } from '../../../components/BottomBar';
 import { FieldError } from '../../../components/FieldError';
 import { PrimaryButton } from '../../../components/PrimaryButton';
@@ -41,7 +41,8 @@ export function LogVisitScreen() {
   return (
     <Screen>
       <StatusBar style="dark" />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* Android draws edge-to-edge, so the window no longer shrinks for the keyboard: pad on both platforms. */}
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <View style={styles.header}>
           <Text style={type.title} accessibilityRole="header">
             New visit
