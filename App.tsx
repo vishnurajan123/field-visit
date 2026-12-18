@@ -64,9 +64,16 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.canvas },
+            // iOS-style push on Android too (on iOS this is the native push).
+            animation: 'ios_from_right',
+          }}
+        >
           <Stack.Screen name="Visits" component={VisitsScreen} />
-          <Stack.Screen name="LogVisit" component={LogVisitScreen} options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="LogVisit" component={LogVisitScreen} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
