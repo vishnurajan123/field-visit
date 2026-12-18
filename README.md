@@ -2,7 +2,7 @@
 
 A small Expo (React Native) app for a field agent who visits shops all day and logs each visit on their phone, often with no signal.
 
-- **Today** screen: the day's visits as a timeline, each one marked *Sent*, *Sending*, *Waiting to send* or *Retrying in Ns*.
+- **Today** screen: a purple header with the day's visit count, a card saying whether anything is still only on the phone, then one card per visit marked *Sent*, *Sending*, *Waiting to send* or *Retrying in Ns*.
 - **New visit** screen: shop name, how it went (4 big tiles), an optional note and an optional shop-front photo.
 - Visits are saved in SQLite on the phone first. Sending to the server happens afterwards, in the background, with retries.
 
@@ -27,7 +27,7 @@ npm test
 
 At the bottom of the Today screen, open **Test without signal**:
 
-1. Turn on **Pretend there's no signal**, then log two visits. They show *Waiting to send* / *Retrying in Ns*, and the banner says they're safe on the phone.
+1. Turn on **Pretend there's no signal**, then log two visits. They show *Waiting to send* / *Retrying in Ns*, and the card under the header says they're saved on this phone.
 2. Close the app fully and reopen it. The visits are still there.
 3. Turn the switch off. Both visits go to *Sent* within a second or two.
 4. Set **Server fails** to *Mostly* and log a few more. Watch them retry with growing gaps (2s, 4s, 8s ... up to 60s) until they get through.
@@ -68,7 +68,7 @@ The "server" is a stub inside the app (`src/core/api/fakeApi.ts`), as the brief 
 App.tsx                       fonts, start services, navigation
 src/
   theme/                      colours, spacing, type scale
-  components/                 shared UI: Screen, PrimaryButton, TextField
+  components/                 shared UI: Screen, BottomBar, PrimaryButton, TextField, FieldLabel, FieldError
   core/                       no React here
     db/                       VisitStore interface, SQLite version, in-memory version (tests)
     api/fakeApi.ts            stub server
@@ -78,7 +78,7 @@ src/
     services.ts               wires the single app instances together
   features/visits/
     screens/                  VisitsScreen, LogVisitScreen
-    components/               VisitCard, SyncBadge, SyncBanner, OutcomePicker, PhotoPicker, EmptyState, DevNetworkPanel
+    components/               TodayHeader, SyncSummary, VisitCard, SyncBadge, OutcomePicker, PhotoPicker, EmptyState, DevNetworkPanel
     hooks/                    useTodayVisits, useSaveVisit, useSyncStatus, useNetworkSimulator, useNow
 __tests__/                    sync engine + backoff tests
 ```
@@ -125,6 +125,7 @@ The stub server treats every failure the same, so the engine retries everything 
 - I broke the engine on purpose 4 ways (removed the one-run-at-a-time guard, crash recovery, backoff, and the follow-up run). Each one made a test fail, so the tests do guard those rules.
 - `npx tsc --noEmit` is clean, `npx expo-doctor` passes 20/20, and `npx expo prebuild` + Gradle `assembleDebug` builds the native Android app.
 - Not yet checked on a device: <!-- TODO: update after running on an emulator or phone --> the screens and the offline walkthrough above.
+- The splash screen (purple, white shop tile) only shows properly in a preview or production build. Expo says not to judge it in a dev build.
 
 ## How this was built
 

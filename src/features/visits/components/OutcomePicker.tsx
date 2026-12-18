@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, space, type } from '../../../theme';
+import { FieldError } from '../../../components/FieldError';
+import { colors, fonts, radius, space, type } from '../../../theme';
 import { OUTCOME_LABELS, type Outcome } from '../types';
+import { OUTCOME_ICONS } from './outcomeIcons';
 
 interface Props {
   value: Outcome | null;
@@ -9,59 +11,85 @@ interface Props {
   error?: string | null;
 }
 
-const OPTIONS: { value: Outcome; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { value: 'order', icon: 'cart-outline' },
-  { value: 'no_order', icon: 'close-circle-outline' },
-  { value: 'closed', icon: 'lock-closed-outline' },
-  { value: 'follow_up', icon: 'calendar-outline' },
-];
+const ORDER: Outcome[] = ['order', 'no_order', 'closed', 'follow_up'];
 
-/** Four big tiles, 2x2. One tap, no dropdown. */
+/** Four big tiles, 2x2. One tap, no dropdown. The picked one turns purple with a tick. */
 export function OutcomePicker({ value, onChange, error }: Props) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>How did it go?</Text>
+      <Text style={type.label}>How did it go?</Text>
       <View style={styles.grid} accessibilityRole="radiogroup">
-        {OPTIONS.map((o) => {
-          const selected = value === o.value;
+        {ORDER.map((o) => {
+          const selected = value === o;
           return (
             <Pressable
-              key={o.value}
-              onPress={() => onChange(o.value)}
+              key={o}
+              onPress={() => onChange(o)}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={OUTCOME_LABELS[o.value]}
-              style={({ pressed }) => [styles.tile, selected && styles.selected, pressed && styles.pressed]}
+              accessibilityLabel={OUTCOME_LABELS[o]}
+              style={({ pressed }) => [
+                styles.tile,
+                !!error && styles.tileError,
+                selected && styles.selected,
+                pressed && !selected && styles.pressed,
+              ]}
             >
-              <Ionicons name={o.icon} size={26} color={selected ? colors.onInk : colors.ink} />
-              <Text style={[styles.tileText, selected && styles.selectedText]}>{OUTCOME_LABELS[o.value]}</Text>
+              <View style={[styles.iconBox, selected && styles.iconBoxSelected]}>
+                <Ionicons name={OUTCOME_ICONS[o]} size={20} color={selected ? colors.onBrand : colors.brand} />
+              </View>
+              <Text style={[styles.tileText, selected && styles.selectedText]}>{OUTCOME_LABELS[o]}</Text>
+              {selected && (
+                <View style={styles.tick}>
+                  <Ionicons name="checkmark" size={15} color={colors.brand} />
+                </View>
+              )}
             </Pressable>
           );
         })}
       </View>
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error ? <FieldError message={error} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  label: type.bodyBold,
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 2, marginTop: space.sm },
   tile: {
     flexBasis: '47%',
     flexGrow: 1,
-    minHeight: 84,
-    borderRadius: radius.md,
+    height: 96,
+    borderRadius: radius.xl,
     borderWidth: 2,
-    borderColor: colors.line,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
-    padding: space.md,
+    padding: space.md + 2,
     justifyContent: 'space-between',
   },
-  selected: { backgroundColor: colors.ink, borderColor: colors.ink },
-  pressed: { opacity: 0.85 },
-  tileText: type.bodyBold,
-  selectedText: { color: colors.onInk },
-  error: { ...type.small, color: colors.brick },
+  tileError: { borderColor: colors.errorBorder },
+  selected: { backgroundColor: colors.brand, borderColor: colors.brand },
+  pressed: { backgroundColor: colors.brandWash },
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    backgroundColor: colors.brandWash,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBoxSelected: { backgroundColor: 'rgba(255,255,255,0.18)' },
+  tileText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.text },
+  selectedText: { color: colors.onBrand },
+  tick: {
+    position: 'absolute',
+    top: space.md,
+    right: space.md,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

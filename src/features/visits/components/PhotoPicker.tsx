@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, space, TAP, type } from '../../../theme';
+import { FieldError } from '../../../components/FieldError';
+import { FieldLabel } from '../../../components/FieldLabel';
+import { colors, fonts, radius, space } from '../../../theme';
 
 interface Props {
   value: string | null;
@@ -10,8 +12,9 @@ interface Props {
 }
 
 const OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 };
+type IconName = keyof typeof Ionicons.glyphMap;
 
-/** Optional shop-front photo. Camera first; gallery for emulators and old photos. */
+/** Optional shop-front photo. Camera first; gallery for emulators and older photos. */
 export function PhotoPicker({ value, onChange }: Props) {
   const [message, setMessage] = useState<string | null>(null);
 
@@ -32,72 +35,85 @@ export function PhotoPicker({ value, onChange }: Props) {
     if (!result.canceled) onChange(result.assets[0].uri);
   }
 
-  if (value) {
-    return (
-      <View style={styles.wrap}>
-        <Text style={styles.label}>Shop photo</Text>
-        <Image source={{ uri: value }} style={styles.preview} accessibilityLabel="Shop photo preview" />
-        <View style={styles.row}>
-          <SmallButton icon="camera-outline" label="Retake" onPress={takePhoto} />
-          <SmallButton icon="trash-outline" label="Remove" onPress={() => onChange(null)} />
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>
-        Shop photo <Text style={styles.optional}>(optional)</Text>
-      </Text>
-      <View style={styles.row}>
-        <SmallButton icon="camera-outline" label="Take photo" onPress={takePhoto} />
-        <SmallButton icon="images-outline" label="From gallery" onPress={choosePhoto} />
-      </View>
-      {message && <Text style={styles.message}>{message}</Text>}
+      <FieldLabel text="Shop photo" optional />
+      {value ? (
+        <>
+          <Image source={{ uri: value }} style={styles.preview} accessibilityLabel="Shop photo preview" />
+          <View style={styles.row}>
+            <RowButton icon="camera-outline" label="Retake" onPress={takePhoto} />
+            <RowButton icon="trash-outline" label="Remove" onPress={() => onChange(null)} />
+          </View>
+        </>
+      ) : (
+        <View style={styles.row}>
+          <AddTile icon="camera-outline" label="Take photo" onPress={takePhoto} />
+          <AddTile icon="images-outline" label="From gallery" onPress={choosePhoto} />
+        </View>
+      )}
+      {message ? <FieldError message={message} /> : null}
     </View>
   );
 }
 
-function SmallButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  onPress: () => void;
-}) {
+/** Dashed tile shown before a photo is added. */
+function AddTile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.small, pressed && { opacity: 0.7 }]}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.addTile, pressed && { backgroundColor: colors.brandWash }]}
     >
-      <Ionicons name={icon} size={22} color={colors.ink} />
-      <Text style={type.bodyBold}>{label}</Text>
+      <Ionicons name={icon} size={24} color={colors.brand} />
+      <Text style={styles.buttonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Outline button under the photo preview. */
+function RowButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.rowButton, pressed && { backgroundColor: colors.brandWash }]}
+    >
+      <Ionicons name={icon} size={18} color={colors.text} />
+      <Text style={styles.buttonText}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  label: type.bodyBold,
-  optional: { ...type.body, color: colors.inkSoft },
-  row: { flexDirection: 'row', gap: space.md },
-  small: {
+  row: { flexDirection: 'row', gap: space.sm + 2 },
+  addTile: {
     flex: 1,
-    minHeight: TAP,
+    height: 88,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.brandDash,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xs + 2,
+  },
+  rowButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: colors.inkSoft,
-    backgroundColor: colors.surface,
   },
-  preview: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.line },
-  message: { ...type.small, color: colors.brick },
+  buttonText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  preview: { width: '100%', height: 196, borderRadius: radius.xl, backgroundColor: colors.brandTint },
 });

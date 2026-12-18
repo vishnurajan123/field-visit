@@ -1,81 +1,75 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, space, type } from '../../../theme';
+import { colors, fonts, radius, space, type } from '../../../theme';
 import { OUTCOME_LABELS, type Visit } from '../types';
+import { OUTCOME_ICONS } from './outcomeIcons';
 import { SyncBadge } from './SyncBadge';
 
 interface Props {
   visit: Visit;
   now: number;
-  isLast: boolean;
 }
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
-/**
- * One stop on today's route. Time on the left, a rail with a node
- * (filled green = sent, hollow marigold = still on the phone), details on the right.
- */
-export function VisitCard({ visit, now, isLast }: Props) {
-  const sent = visit.syncStatus === 'synced';
+/** One visit: outcome icon, shop and time, note, then sync status and photo. */
+export function VisitCard({ visit, now }: Props) {
+  const showError = visit.syncStatus === 'pending' && visit.lastError;
   return (
-    <View style={styles.row}>
-      <Text style={styles.time}>{timeFormat.format(visit.createdAt)}</Text>
-
-      <View style={styles.rail}>
-        <View style={[styles.node, sent ? styles.nodeSent : styles.nodeWaiting]}>
-          {sent && <Ionicons name="checkmark" size={12} color={colors.onInk} />}
+    <View style={styles.card}>
+      <View style={styles.top}>
+        <View style={styles.outcomeIcon}>
+          <Ionicons name={OUTCOME_ICONS[visit.outcome]} size={22} color={colors.brand} />
         </View>
-        {!isLast && <View style={styles.line} />}
+        <View style={styles.titles}>
+          <Text style={type.cardTitle} numberOfLines={1}>
+            {visit.shopName}
+          </Text>
+          <Text style={type.caption}>{OUTCOME_LABELS[visit.outcome]}</Text>
+        </View>
+        <Text style={styles.time}>{timeFormat.format(visit.createdAt)}</Text>
       </View>
 
-      <View style={styles.body}>
-        <View style={styles.headline}>
-          <View style={styles.text}>
-            <Text style={styles.shop} numberOfLines={1}>
-              {visit.shopName}
-            </Text>
-            <Text style={styles.outcome}>{OUTCOME_LABELS[visit.outcome]}</Text>
-          </View>
-          {visit.photoUri && (
-            <Image source={{ uri: visit.photoUri }} style={styles.thumb} accessibilityLabel="Shop photo" />
-          )}
+      {!!visit.note && (
+        <Text style={type.body} numberOfLines={3}>
+          {visit.note}
+        </Text>
+      )}
+
+      <View style={styles.bottom}>
+        <View style={styles.status}>
+          <SyncBadge visit={visit} now={now} />
+          {showError && <Text style={type.caption}>Last try: {lowerFirst(visit.lastError!)}</Text>}
         </View>
-        {!!visit.note && (
-          <Text style={styles.note} numberOfLines={2}>
-            {visit.note}
-          </Text>
+        {visit.photoUri && (
+          <Image source={{ uri: visit.photoUri }} style={styles.thumb} accessibilityLabel="Shop photo" />
         )}
-        <SyncBadge visit={visit} now={now} />
-        {!sent && visit.lastError && <Text style={styles.error}>Last try: {visit.lastError}</Text>}
       </View>
     </View>
   );
 }
 
-const NODE = 18;
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', paddingHorizontal: space.lg },
-  time: { ...type.smallBold, width: 72, paddingTop: 2, textAlign: 'right' },
-  rail: { width: 36, alignItems: 'center' },
-  node: {
-    width: NODE,
-    height: NODE,
-    borderRadius: NODE / 2,
-    marginTop: 3,
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    padding: space.lg,
+    gap: space.md,
+  },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  outcomeIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.brandWash,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  nodeSent: { backgroundColor: colors.leaf },
-  nodeWaiting: { borderWidth: 3, borderColor: colors.marigoldDot, backgroundColor: colors.paper },
-  line: { flex: 1, width: 2, backgroundColor: colors.line, marginVertical: space.xs },
-  body: { flex: 1, gap: space.sm, paddingBottom: space.xl },
-  headline: { flexDirection: 'row', gap: space.md },
-  text: { flex: 1 },
-  shop: type.heading,
-  outcome: { ...type.body, color: colors.inkSoft },
-  thumb: { width: 56, height: 56, borderRadius: radius.sm, backgroundColor: colors.line },
-  note: type.body,
-  error: type.small,
+  titles: { flex: 1, minWidth: 0 },
+  time: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.textSoft, marginTop: 2 },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  status: { flex: 1, gap: space.xs + 2 },
+  thumb: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.brandTint },
 });

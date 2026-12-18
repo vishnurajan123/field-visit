@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, radius, space, TAP, type } from '../theme';
+import { colors, radius, shadow, space, type } from '../theme';
 
 interface Props {
   label: string;
@@ -10,7 +10,7 @@ interface Props {
   loading?: boolean;
 }
 
-/** The one big action on a screen. Full width, thumb height. */
+/** The one big action on a screen. Full width, 56 tall, brand purple. */
 export function PrimaryButton({ label, onPress, icon, disabled, loading }: Props) {
   const inactive = disabled || loading;
   return (
@@ -18,15 +18,16 @@ export function PrimaryButton({ label, onPress, icon, disabled, loading }: Props
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       style={({ pressed }) => [styles.button, inactive && styles.inactive, pressed && styles.pressed]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.onInk} />
+        <ActivityIndicator color={colors.onBrand} />
       ) : (
         <>
-          {icon && <Ionicons name={icon} size={22} color={colors.onInk} />}
-          <Text style={styles.label}>{label}</Text>
+          {icon && <Ionicons name={icon} size={22} color={colors.onBrand} />}
+          <Text style={type.button}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -35,16 +36,16 @@ export function PrimaryButton({ label, onPress, icon, disabled, loading }: Props
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: TAP + 4,
-    borderRadius: radius.md,
-    backgroundColor: colors.ink,
+    height: 56,
+    borderRadius: radius.lg,
+    backgroundColor: colors.brand,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.sm,
-    paddingHorizontal: space.xl,
+    gap: space.sm + 2,
+    paddingHorizontal: space.xxl,
+    ...shadow.button,
   },
-  inactive: { opacity: 0.35 },
-  pressed: { transform: [{ scale: 0.98 }], opacity: 0.9 },
-  label: { ...type.bodyBold, fontSize: 18, color: colors.onInk },
+  inactive: { opacity: 0.5 },
+  pressed: { backgroundColor: colors.brandDeep, transform: [{ scale: 0.99 }] },
 });

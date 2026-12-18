@@ -1,7 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BottomBar } from '../../../components/BottomBar';
+import { FieldError } from '../../../components/FieldError';
 import { PrimaryButton } from '../../../components/PrimaryButton';
 import { Screen } from '../../../components/Screen';
 import { TextField } from '../../../components/TextField';
@@ -37,19 +40,22 @@ export function LogVisitScreen() {
 
   return (
     <Screen>
+      <StatusBar style="dark" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
-          <Text style={type.title}>New visit</Text>
+          <Text style={type.title} accessibilityRole="header">
+            New visit
+          </Text>
           <Pressable
             onPress={() => navigation.goBack()}
             accessibilityRole="button"
             accessibilityLabel="Close without saving"
-            hitSlop={8}
-            style={styles.close}
+            style={({ pressed }) => [styles.close, pressed && { backgroundColor: colors.brandWash }]}
           >
-            <Ionicons name="close" size={28} color={colors.ink} />
+            <Ionicons name="close" size={22} color={colors.text} />
           </Pressable>
         </View>
+        <Text style={styles.subtitle}>Saves on this phone straight away, signal or not.</Text>
 
         <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
           <TextField
@@ -65,7 +71,8 @@ export function LogVisitScreen() {
           <OutcomePicker value={draft.outcome} onChange={(outcome) => update({ outcome })} error={errors.outcome} />
           <TextField
             label="Note"
-            hint="Optional. Anything to remember for next time."
+            optional
+            placeholder="Anything to remember for next time"
             value={draft.note}
             onChangeText={(note) => update({ note })}
             multiline
@@ -73,10 +80,10 @@ export function LogVisitScreen() {
           <PhotoPicker value={draft.photoUri} onChange={(photoUri) => update({ photoUri })} />
         </ScrollView>
 
-        <View style={styles.footer}>
-          {saveError && <Text style={styles.saveError}>{saveError}</Text>}
+        <BottomBar>
+          {saveError ? <FieldError message={saveError} /> : null}
           <PrimaryButton label="Save visit" icon="checkmark" onPress={onSave} loading={saving} />
-        </View>
+        </BottomBar>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -88,19 +95,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: space.lg,
-    paddingRight: space.sm,
-    paddingVertical: space.md,
+    paddingLeft: space.xl,
+    paddingRight: space.lg,
+    paddingTop: space.xl,
+    paddingBottom: space.sm,
   },
-  close: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
-  form: { padding: space.lg, gap: space.xl },
-  footer: {
-    gap: space.sm,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.paper,
+  close: {
+    width: TAP,
+    height: TAP,
+    borderRadius: TAP / 2,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  saveError: { ...type.small, color: colors.brick },
+  subtitle: { ...type.caption, marginHorizontal: space.xl, marginBottom: space.xl },
+  form: { paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.xxl },
 });

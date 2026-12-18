@@ -1,40 +1,59 @@
 /**
- * Ink on cool paper, marigold for "waiting", leaf green for "sent".
- * High contrast on purpose: this app is used outdoors, often in direct sun.
+ * Tokens from the approved redesign (canvas "Field Visits app redesign").
+ * Purple is the brand: header and the main button only.
+ * Green and amber mean "sent" and "waiting" and nothing else, so status never
+ * gets confused with branding.
  */
 export const colors = {
-  paper: '#F4F6FA', // screen background
-  surface: '#FFFFFF', // inputs, tiles
-  ink: '#1B2340', // main text, primary button
-  inkSoft: '#525C75', // secondary text
-  line: '#D9DEE8', // borders, timeline rail
-  marigold: '#B86E00', // waiting text/icons (AA on white)
-  marigoldDot: '#F0A63A', // waiting node fill
-  marigoldWash: '#FFF3DE',
-  leaf: '#1E7A4C', // sent text/icons
-  leafWash: '#E2F3EA',
-  brick: '#B3392A', // validation errors only
-  onInk: '#FFFFFF',
+  brand: '#4B3FE0',
+  brandDeep: '#2F27A8',
+  brandWash: '#EEEDFD',
+  brandTint: '#DAD7F7', // photo placeholder
+  brandDash: '#B9B5F0', // dashed "add photo" borders
+  canvas: '#F4F4F8', // screen background
+  surface: '#FFFFFF', // cards, inputs, tiles
+  text: '#16152B',
+  textSoft: '#5E5D77',
+  onBrand: '#FFFFFF',
+  border: '#E3E3EC',
+  sent: '#15803D',
+  sentWash: '#DCFCE7',
+  waiting: '#B45309',
+  waitingWash: '#FEF3C7',
+  error: '#D92D20',
+  errorBorder: '#F5B5AF',
+  badge: '#16A34A', // the tick in the logo
 } as const;
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
-export const radius = { sm: 8, md: 14, pill: 999 } as const;
+export const radius = { sm: 12, md: 14, lg: 16, xl: 18, card: 20, header: 28, pill: 999 } as const;
 
 export const fonts = {
-  regular: 'AtkinsonHyperlegible_400Regular',
-  bold: 'AtkinsonHyperlegible_700Bold',
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
-/** Type scale (sizes in dp). Body is 17 for outdoor reading, not the usual 14-15. */
+/** Type scale (dp). Nothing under 14; body 16-17 for reading outdoors. */
 export const type = {
-  title: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, color: colors.ink },
-  heading: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, color: colors.ink },
-  body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24, color: colors.ink },
-  bodyBold: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 24, color: colors.ink },
-  small: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.inkSoft },
-  smallBold: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.inkSoft },
+  display: { fontFamily: fonts.extrabold, fontSize: 32, lineHeight: 38, letterSpacing: -0.5, color: colors.text },
+  title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: colors.text },
+  heading: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.text },
+  cardTitle: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 24, color: colors.text },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text },
+  label: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.text },
+  caption: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.textSoft },
+  captionBold: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.textSoft },
+  button: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, color: colors.onBrand },
 } as const;
 
 /** Minimum tap target. */
-export const TAP = 52;
+export const TAP = 44;
+
+export const shadow = {
+  card: { shadowColor: colors.text, shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
+  button: { shadowColor: colors.brand, shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+} as const;
