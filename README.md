@@ -8,12 +8,14 @@ A small Expo (React Native) app for a field agent who visits shops all day and l
 
 ## Run it
 
-Needs Node (built with v24) and either an Android emulator or the Expo Go app on a phone.
+This is a native development build (Expo prebuild), not Expo Go. Needs Node (built with v24), JDK 17, the Android SDK, and a running Android emulator or a phone with USB debugging.
 
 ```bash
 npm install
-npm start          # then press "a" for the Android emulator, or scan the QR code with Expo Go
+npm run android    # runs prebuild, builds and installs the app, starts the bundler
 ```
+
+`npm run android` generates the `android/` folder from `app.json` (it is not committed: Continuous Native Generation), builds it with Gradle and installs it on the emulator. The first build takes several minutes. After that, `npm start` is enough to reload JS changes into the installed app.
 
 Tests (no device needed):
 
@@ -121,7 +123,7 @@ The stub server treats every failure the same, so the engine retries everything 
 
 - `npm test`: 11 tests pass.
 - I broke the engine on purpose 4 ways (removed the one-run-at-a-time guard, crash recovery, backoff, and the follow-up run). Each one made a test fail, so the tests do guard those rules.
-- `npx tsc --noEmit` is clean, `npx expo-doctor` passes 20/20, and `npx expo export --platform android` bundles the whole app.
+- `npx tsc --noEmit` is clean, `npx expo-doctor` passes 20/20, and `npx expo prebuild` + Gradle `assembleDebug` builds the native Android app.
 - Not yet checked on a device: <!-- TODO: update after running on an emulator or phone --> the screens and the offline walkthrough above.
 
 ## How this was built

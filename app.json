@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "test",
-    "slug": "test",
+    "name": "Field Visits",
+    "slug": "field-visits",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fieldvisits.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,14 +17,23 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.fieldvisits.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-sqlite",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of the shop front for your visit log.",
+          "photosPermission": "Choose a photo of the shop front for your visit log.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }
