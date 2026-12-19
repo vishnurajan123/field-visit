@@ -2,6 +2,10 @@
 
 A small Expo (React Native) app for a field agent who visits shops all day and logs each visit on their phone, often with no signal.
 
+**[Watch the 33-second demo (MP4)](docs/demo.mp4):** in airplane mode, log a visit, close and reopen the app (the visit is still there, *Waiting to send*), then turn the signal back on and it goes to *Sent*.
+
+<a href="docs/demo.mp4"><img src="docs/demo-poster.png" alt="Today screen in airplane mode: 1 visit saved on this phone, Waiting to send" width="270"></a>
+
 - **Today** screen: a purple header with the day's visit count, a card saying whether anything is still only on the phone, then one card per visit marked *Sent*, *Sending*, *Waiting to send* or *Retrying in Ns*.
 - **New visit** screen: shop name, how it went (4 big tiles), an optional note and an optional shop-front photo.
 - Visits are saved in SQLite on the phone first. Sending to the server happens afterwards, in the background, with retries.
